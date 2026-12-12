@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetCobro · Facturación de Internet</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-icono">📶</span><span>NetCobro</span></div>
+    <nav id="menu">
+      <a href="#/dashboard" data-vista="dashboard"><span>📊</span> Dashboard</a>
+      <a href="#/clientes" data-vista="clientes"><span>👥</span> Clientes</a>
+      <a href="#/planes" data-vista="planes"><span>🌐</span> Planes</a>
+      <a href="#/contratos" data-vista="contratos"><span>📝</span> Contratos</a>
+      <a href="#/facturas" data-vista="facturas"><span>🧾</span> Facturas</a>
+      <a href="#/pagos" data-vista="pagos"><span>💳</span> Pagos</a>
+    </nav>
+    <p class="pie">Sistema de Facturación<br>para Servicio de Internet</p>
+  </aside>
+
+  <main id="contenido"></main>
+
+  <dialog id="modal"></dialog>
+  <div id="toasts"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

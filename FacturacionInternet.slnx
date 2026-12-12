@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="FacturacionInternet.API/FacturacionInternet.API.csproj" />
+  <Project Path="FacturacionInternet final/FacturacionInternet final.csproj" Id="0cf43b59-f5b4-4bfd-9013-56523f7a280f" />
   <Project Path="FacturacionInternet.Application/FacturacionInternet.Application.csproj" Id="45a8a4e8-9925-42b9-9b6c-e117381ed5bd" />
   <Project Path="FacturacionInternet.Domain/FacturacionInternet.Domain.csproj" />
   <Project Path="FacturacionInternet.infrastructure/FacturacionInternet.infrastructure.csproj" />

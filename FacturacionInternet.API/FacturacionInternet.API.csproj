@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\FacturacionInternet.infrastructure\FacturacionInternet.infrastructure.csproj" />
+    <ProjectReference Include="..\FacturacionInternet.Application\FacturacionInternet.Application.csproj" />
   </ItemGroup>
 
 </Project>

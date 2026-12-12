@@ -1,0 +1,106 @@
+﻿@page "/planes"
+@inject DatosService Datos
+@inject IJSRuntime JS
+
+<PageTitle>Planes | NetCobro</PageTitle>
+
+<div class="head">
+    <h1>Planes</h1>
+    <button class="btn p" @onclick="Nuevo">Nuevo plan</button>
+</div>
+
+@if (Datos.ModoDemo)
+{
+    <div class="banner">No se pudo conectar con la API. Estás viendo datos de demostración.</div>
+}
+
+@if (!planes.Any())
+{
+    <div class="box"><div class="empty">Todavía no hay planes. Usa el botón "Nuevo plan" para agregar el primero.</div></div>
+}
+else
+{
+    <div class="box">
+        <table>
+            <thead>
+                <tr><th>Nombre</th><th>Velocidad</th><th>Precio mensual</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in planes)
+                {
+                    <tr>
+                        <td>@p.Nombre</td>
+                        <td>@p.VelocidadMbps Mbps</td>
+                        <td>RD$ @p.PrecioMensual.ToString("N2")</td>
+                        <td>
+                            <button class="btn" @onclick="() => Editar(p)">Editar</button>
+                            <button class="btn d" @onclick="() => Eliminar(p)">Eliminar</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (editando != null)
+{
+    <div class="modal-fondo">
+        <div class="modal">
+            <h2>@(editando.Id == 0 ? "Nuevo plan" : "Editar plan")</h2>
+            <EditForm Model="editando" OnValidSubmit="Guardar">
+                <label>
+                    Nombre
+                    <InputText @bind-Value="editando.Nombre" required />
+                </label>
+                <label>
+                    Velocidad (Mbps)
+                    <InputNumber @bind-Value="editando.VelocidadMbps" min="1" />
+                </label>
+                <label>
+                    Precio mensual (RD$)
+                    <InputNumber @bind-Value="editando.PrecioMensual" min="0" step="0.01" />
+                </label>
+                <div class="acts">
+                    <button type="button" class="btn" @onclick="Cancelar">Cancelar</button>
+                    <button type="submit" class="btn p">Guardar</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code {
+    List<PlanInternet> planes = new();
+    PlanInternet? editando;
+
+    protected override async Task OnInitializedAsync() => await Cargar();
+
+    async Task Cargar() => planes = await Datos.Listar<PlanInternet>("planes");
+
+    void Nuevo() => editando = new();
+
+    void Editar(PlanInternet p) => editando = new()
+    {
+        Id = p.Id,
+        Nombre = p.Nombre,
+        VelocidadMbps = p.VelocidadMbps,
+        PrecioMensual = p.PrecioMensual
+    };
+
+    void Cancelar() => editando = null;
+
+    async Task Guardar()
+    {
+        await Datos.Guardar("planes", editando!);
+        editando = null;
+        await Cargar();
+    }
+
+    async Task Eliminar(PlanInternet p)
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", $"¿Eliminar el plan {p.Nombre}? Esta acción no se puede deshacer.")) return;
+        await Datos.Borrar<PlanInternet>("planes", p.Id);
+        await Cargar();
+    }
+}

@@ -1,4 +1,4 @@
-﻿using FacturacionInternet.Domain.Core;
+using FacturacionInternet.Domain.Core;
 
 namespace FacturacionInternet.Domain.Entities;
 
