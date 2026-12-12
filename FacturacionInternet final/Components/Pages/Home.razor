@@ -1,0 +1,70 @@
+﻿@page "/"
+@inject DatosService Datos
+
+<PageTitle>Panel | NetCobro</PageTitle>
+
+<h1>Panel</h1>
+
+@if (Datos.ModoDemo)
+{
+    <div class="banner">No se pudo conectar con la API. Estás viendo datos de demostración.</div>
+}
+
+<div class="figs">
+    <div class="fig main"><small>Por cobrar</small><b>RD$ @PorCobrar.ToString("N2")</b></div>
+    <div class="fig"><small>Cobrado</small><b>RD$ @Cobrado.ToString("N2")</b></div>
+    <div class="fig"><small>Facturas vencidas</small><b>@Vencidas</b></div>
+    <div class="fig"><small>Clientes</small><b>@clientes.Count</b></div>
+</div>
+
+<h2>Facturas pendientes</h2>
+
+@if (!pendientes.Any())
+{
+    <div class="box"><div class="empty">No hay facturas pendientes.</div></div>
+}
+else
+{
+    <div class="box">
+        <table>
+            <thead>
+                <tr><th>Cliente</th><th>Monto</th><th>Vence</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var f in pendientes)
+                {
+                    var estado = f.FechaVencimiento.Date < DateTime.Today ? "Vencida" : "Pendiente";
+                    <tr>
+                        <td>@NombreCliente(f.ClienteId)</td>
+                        <td>RD$ @f.Monto.ToString("N2")</td>
+                        <td>@f.FechaVencimiento.ToString("dd/MM/yyyy")</td>
+                        <td><span class="tag @estado">@estado</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    List<Factura> facturas = new();
+    List<Pago> pagos = new();
+    List<Cliente> clientes = new();
+
+    IEnumerable<Factura> pendientes => facturas
+        .Where(f => f.Estado != "Pagada")
+        .OrderBy(f => f.FechaVencimiento);
+
+    decimal PorCobrar => pendientes.Sum(f => f.Monto);
+    decimal Cobrado => pagos.Sum(p => p.Monto);
+    int Vencidas => pendientes.Count(f => f.FechaVencimiento.Date < DateTime.Today);
+
+    string NombreCliente(int id) => clientes.FirstOrDefault(c => c.Id == id)?.Nombre ?? "—";
+
+    protected override async Task OnInitializedAsync()
+    {
+        facturas = await Datos.Listar<Factura>("facturas");
+        pagos = await Datos.Listar<Pago>("pagos");
+        clientes = await Datos.Listar<Cliente>("clientes");
+    }
+}
